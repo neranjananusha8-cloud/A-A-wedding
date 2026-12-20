@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0f3d33">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&family=Cormorant+Garamond:ital,wght@0,500;1,400;1,500&family=Great+Vibes&family=Jost:wght@300;400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&family=Cormorant+Garamond:ital,wght@0,500;1,400;1,500&family=Great+Vibes&family=Jost:wght@300;400&family=Noto+Sans+Sinhala:wght@400;600&family=Noto+Serif+Sinhala:wght@400;600&display=swap" rel="stylesheet">
 <style>
 :root{
   --ivory:#f8f4ea; --ivory2:#efe8d6; --emerald:#0f3d33; --emerald2:#0a2b24;
@@ -371,6 +371,20 @@ textarea{min-height:88px;resize:vertical}
   margin-top:1.5rem}            /* SPACE above */
 .credit a{color:var(--gold);text-decoration:none;border-bottom:1px solid currentColor}
 .toast{display:none !important}
+/* language button */
+.lang{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));right:12px;z-index:70;
+  border:1px solid var(--gold);background:rgba(15,61,51,.92);color:var(--champagne);
+  font:400 .78rem var(--sans);padding:.45rem .95rem;border-radius:999px;cursor:pointer}
+
+/* Sinhala mode: no letter gaps or capitals, Sinhala fonts */
+html[lang="si"] *{letter-spacing:0 !important;text-transform:none !important}
+html[lang="si"] body{line-height:1.8}
+html[lang="si"] p,html[lang="si"] h1,html[lang="si"] h2,html[lang="si"] h3,
+html[lang="si"] small,html[lang="si"] label,html[lang="si"] legend,html[lang="si"] span,
+html[lang="si"] address,html[lang="si"] a,html[lang="si"] b,html[lang="si"] button{
+  font-family:"Noto Serif Sinhala","Noto Sans Sinhala",serif}
+html[lang="si"] .tile b,html[lang="si"] .mono,html[lang="si"] .big,
+html[lang="si"] .stepper output{font-family:var(--cinzel)}
 
 /* reveal */
 .js .reveal{opacity:0;transform:translateY(24px);transition:opacity 1s ease,transform 1s cubic-bezier(.2,.7,.2,1)}
@@ -389,6 +403,7 @@ textarea{min-height:88px;resize:vertical}
 </head>
 <body>
 <canvas id="gold"></canvas>
+<button class="lang" id="lang-btn" type="button" aria-label="Change language">සිංහල</button>
 
 <!-- Opening screen. Tapping the button also starts the music. -->
 <div id="gate" role="dialog" aria-label="Wedding invitation">
@@ -415,13 +430,13 @@ textarea{min-height:88px;resize:vertical}
     <div class="inner">
       <p class="honour reveal">Request the honour<br>of your presence at the<br>celebration of their marriage</p>
       <div class="couple reveal">
-  <h1 class="nm">Anusha</h1>
-  <p class="parents">Son of<br>Mr.Chandrapala &amp; Mrs. Pathmawathi</p>
+  <h1 class="nm">Ashani</h1>
+  <p class="parents">Daughter of<br>Mr. Morayas &amp; Mrs. Jayalath</p>
 
   <div class="and">and</div>
 
-  <h2 class="nm">Ashani</h2>
-  <p class="parents">Daughter of<br>Mr. Morayas &amp; Mrs. Jayalath</p>
+  <h2 class="nm">Anusha</h2>
+  <p class="parents">son of<br>Mr.Chandrapala &amp; Mrs. Pathmawathi</p>
 
   <p class="families">together with their families</p>
 </div>
@@ -543,7 +558,7 @@ textarea{min-height:88px;resize:vertical}
   <div class="time">04:00 PM</div>
   <small> </small>
 </article>
-      <p class="dress reveal">Dress code: Formal, Ivory, Green and Gold welcome</p>
+      <p class="dress reveal"> </p>
     </div>
   </section>
 
@@ -650,6 +665,91 @@ var root = document.documentElement;
 root.classList.add("js");
 var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
 function $(id){ return document.getElementById(id); }
+/* ===== Guest name + language ===== */
+var GUEST = "";
+try { GUEST = (new URLSearchParams(location.search).get("guest") || "").replace(/\s+/g, " ").trim().slice(0, 40); } catch (e) {}
+if (GUEST) $("f-name").value = GUEST;
+
+var LANG = "en";
+try { LANG = new URLSearchParams(location.search).get("lang") || localStorage.getItem("lang") || "en"; } catch (e) {}
+LANG = LANG === "si" ? "si" : "en";
+
+function renderGuest(){
+  if (!GUEST) return;
+  var line = $("guest-line");
+  line.textContent = (LANG === "si" ? "ආදරණීය " : "Dear ") + GUEST;
+  line.hidden = false;
+}
+
+/* [selector, which one, Sinhala text] */
+var SI = [
+  [".gate-text p:not(.guest)",0,"ඔබට ආරාධනා"],
+  [".tap",0,"විවෘත කිරීමට අගුල ස්පර්ශ කරන්න"],
+  [".honour",0,"අපගේ විවාහ මංගල්‍යයට සහභාගී වී <br>දෙපාර්ෂවයේ ආදරණීය දෙමාපියන්ගේ ආශිර්වාදයෙන් <br> නව දිවිය අරඹන අපට ආශිර්වාද කරන මෙන්<br>ඔබට ගෞරවයෙන්ආරාධනා කරමු"],
+  [".couple .nm",0,"අශානි මල්කි"],
+  [".couple .nm",1,"අනූෂ නෙරංජන්"],
+  [".couple .parents",0,"K.G.A අමරසිංහ මොරායස් මහතාගේ හා එම මැතිණියගේ <br>ආදරණීය දියණිය"],
+  [".couple .parents",1,"H.M චන්ද්‍රපාල මහතාගේ හා එම මැතිණියගේ<br>ආදරණීය පුතු"],
+  [".couple .and",0,"සමග"],
+  [".couple .families",0," අතිනත ගැනීමේ මංගල්‍යය "],
+  [".date",0,"2027 ජනවාරි 25 වන සඳුදා"],
+  [".place",0,"පෙ.ව. 10.00 සිට"],
+  [".place",1,"සිරිමාලි රෝයල් ඩවුන් උත්සව ශාලාව"],
+  [".place",2,"කුලියාපිටිය <br> දී පැවැත්වේ"],
+  ["#countdown .eyebrow",0,"අපගේ විශේෂ දිනය සටහන් කරගන්න."],
+  ["#countdown .title",0,"සුබ දිනයට තව ඇත්තේ"],
+  [".tile span",0,"දින"],[".tile span",1,"පැය"],[".tile span",2,"මිනිත්තු"],[".tile span",3,"තත්පර"],
+  ["#until",0,"2027 ජනවාරි 25 වන සඳුදා"],
+  ["#save-date",0,"දිනය සුරකින්න"],
+  ["#countdown a.until",0,"හෝ Google දින දර්ශනයට එක් කරන්න"],
+  ["#details .eyebrow",0,"තොරතුරු "],
+  ["#details .title",0,"මංගල දින වැඩසටහන"],
+  [".arch h3",0,"අමුත්තන් පිළිගැනීම"],[".arch h3",1,"මංගල පෝරුවේ චාරිත්‍ර"],
+  [".arch h3",2,"දිවා භෝජන සංග්‍රහය"],[".arch h3",3,"මනාළ යුවළ පිටත්වීම"],
+  [".arch .time",0,"පෙ.ව. 10:00"],[".arch .time",1,"පෙ.ව. 10:16"],
+  [".arch .time",2,"ප.ව. 1:00"],[".arch .time",3,"ප.ව. 4:00"],
+  [".arch small",0," "],
+  [".dress",0," "],
+  ["#location .eyebrow",0," ඔබ අප හමුවන්නේ"],
+  ["#location .title",0,"සිරිමාලි රෝයල් ඩවුන් උත්සව ශාලාව"],
+  [".venue b",0,"කුලියාපිටිය"],
+  [".venue .btn",0,"සිතියමේ බලන්න"],
+  ["#rsvp .eyebrow",0,"ඔබව පිළිගැනීමට හොඳින්ම සූදානම් විය හැකි වන පරිදි <br> කරුණාකර 2027 ජනවාරි 14 දිනට පෙර පිළිතුරු දෙන්න"],
+  ["#rsvp .title",0,"ඔබ අප හා එක් වන්නේද?"],
+  ["#rsvp .sub",0,"ඔබේ පැමිණීම අපට ලැබෙන වටිනාම තෑග්ගයි. කරුණාකර ඔබ සහභාගී වන්නේදැයි අපට දන්වන්න."],
+  [".field>label",0,"සම්පූර්ණ නම"],
+  [".field>label",1,"ජංගම දුරකථන අංකය"],
+  [".field>label",2,"මංගල යුවළට සටහනක් (අත්‍යවශ්‍ය නොවේ)"],
+  ["#rsvp legend",0,"ඔබ සහභාගී වන්නේද?"],
+  ["#rsvp legend",1,"අමුත්තන් ගණන"],
+  [".choice span",0,"සතුටින් පැමිණෙමි"],
+  [".choice span",1,"කණගාටුයි නොපැමිණෙමි"],
+  ["#send",0,"පිළිතුර යවන්න"],
+  [".seal-card .script",0,"ඔබ සැමට ආදරයෙන් <br> ඇරයුම් කරන්නේ"],
+  [".seal-card .nm",0,"අනුෂ නෙරංජන්<br>සහ අෂානි මල්කි"],
+  [".contact",0,"ගැටළු ඇතිනම් අපගේ සම්බන්ධීකාරකට කතා කරන්න<br><b>+94 77 6358374</b>"],
+  [".credit",0,"ආදරයෙන් සහ කෘතඥතාවයෙන් නිර්මාණය කළේ <br><b>අනුෂ නෙරංජන්</b>"],
+  [".tabs a",0,"මුල්පිටුව"],[".tabs a",1,"විස්තර"],[".tabs a",3,"ස්ථානය"]
+];
+var PH = [["f-name","Your name","ඔබේ නම"],
+          ["f-msg","Wishes, allergies, song requests","සුභ පැතුම්, ආහාර අසාත්මිකතා, ගීත ඉල්ලීම්"]];
+
+function applyLang(l){
+  LANG = l;
+  document.documentElement.lang = l;
+  SI.forEach(function (r) {
+    var el = document.querySelectorAll(r[0])[r[1]];
+    if (!el) return;
+    if (el.dataset.en === undefined) el.dataset.en = el.innerHTML;
+    el.innerHTML = l === "si" ? r[2] : el.dataset.en;
+  });
+  PH.forEach(function (p) { var el = $(p[0]); if (el) el.placeholder = l === "si" ? p[2] : p[1]; });
+  $("lang-btn").textContent = l === "si" ? "English" : "සිංහල";
+  renderGuest();
+  try { localStorage.setItem("lang", l); } catch (e) {}
+}
+$("lang-btn").addEventListener("click", function () { applyLang(LANG === "si" ? "en" : "si"); });
+applyLang(LANG);
 
 
 /* ===== Scroll reveal and active tab ===== */
@@ -746,11 +846,21 @@ form.addEventListener("change", function () {
 function thanks(going, name){
   form.hidden = true;
   var first = name.split(" ")[0];
-  $("thanks-t").textContent = going ? "See you there, " + first : "We will miss you, " + first;
-  $("thanks-p").textContent = going ? "Your reply is in. We cannot wait to celebrate with you." : "Thank you for letting us know. You will be in our hearts on the day.";
+  var si = LANG === "si";
+$("thanks-t").textContent = going ? (si ? "ඔබව එහිදී හමුවෙමු, " : "See you there, ") + first : (si ? " " : "We will miss you, ") + first;
+$("thanks-p").textContent = going ? (si ? "ඔබේ පිළිතුර ලැබුණා. ඔබ හමුවීමට අප මග බලා සිටිමු." : "Your reply is in. We cannot wait to celebrate with you.") : (si ? "අපට දැනුම් දීම ගැන ස්තූතියි. ඔබ එදින අපගේ සිත්හි සිටිනු ඇත." : "Thank you for letting us know. You will be in our hearts on the day.");
   $("thanks").hidden = false;
   $("thanks").scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" });
 }
+var MSG = {
+  name:["Please enter your full name.","කරුණාකර ඔබේ සම්පූර්ණ නම ඇතුළත් කරන්න."],
+  phone:["Please enter a mobile number with at least 9 digits.","කරුණාකර අවම වශයෙන් ඉලක්කම් 9ක දුරකථන අංකයක් ඇතුළත් කරන්න."],
+  pick:["Please choose whether you will attend.","කරුණාකර සහභාගී වන්නේදැයි තෝරන්න."],
+  sending:["Sending…","යවමින්…"],
+  again:["Send our RSVP","පිළිතුර යවන්න"],
+  fail:["Your reply did not go through. Check your connection and try again.","ඔබේ පිළිතුර යවා නොමැත. සම්බන්ධතාව පරීක්ෂා කර නැවත උත්සාහ කරන්න."]
+};
+function m(k){ return MSG[k][LANG === "si" ? 1 : 0]; }
 form.addEventListener("submit", function (ev) {
   ev.preventDefault();
   var err = $("err"); err.textContent = "";
