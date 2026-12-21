@@ -744,7 +744,7 @@ function applyLang(l){
     el.innerHTML = l === "si" ? r[2] : el.dataset.en;
   });
   PH.forEach(function (p) { var el = $(p[0]); if (el) el.placeholder = l === "si" ? p[2] : p[1]; });
-  $("lang-btn").textContent = l === "si" ? "English" : "සිංහල";
+  $("lang-btn").textContent = l === "si" ? "English" : "සිංහල";  if (lastThanks) thanksText(lastThanks[0], lastThanks[1]);
   renderGuest();
   try { localStorage.setItem("lang", l); } catch (e) {}
 }
@@ -849,12 +849,17 @@ var TXT = {
   no:{  en:["We will miss you, ","Thank you for letting us know. You will be in our hearts on the day."],
         si:["ඔබව අපට මග හැරෙනු ඇත, ","අපට දැනුම් දීම ගැන ස්තූතියි. ඔබ එදින අපගේ සිත්හි සිටිනු ඇත."] }
 };
-function thanks(going, name){
-  form.hidden = true;
+var lastThanks = null;
+function thanksText(going, name){
   var first = name.split(" ")[0];
   var t = TXT[going ? "yes" : "no"][LANG === "si" ? "si" : "en"];
   $("thanks-t").textContent = t[0] + first;
   $("thanks-p").textContent = t[1];
+}
+function thanks(going, name){
+  form.hidden = true;
+  lastThanks = [going, name];
+  thanksText(going, name);
   $("thanks").hidden = false;
   $("thanks").scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" });
 }
@@ -873,19 +878,19 @@ form.addEventListener("submit", function (ev) {
   if (form.website.value) return;
   var name = form.name.value.trim(), phone = form.phone.value.trim();
   var a = form.querySelector('input[name="attending"]:checked');
-  if (!name) { err.textContent = "Please enter your full name."; form.name.focus(); return; }
-  if (phone.replace(/\D/g, "").length < 9) { err.textContent = "Please enter a mobile number with at least 9 digits."; form.phone.focus(); return; }
-  if (!a) { err.textContent = "Please choose whether you will attend."; return; }
+  if (!name) { err.textContent = m("name"); form.name.focus(); return; }
+  if (phone.replace(/\D/g, "").length < 9) { err.textContent = m("phone"); form.phone.focus(); return; }
+  if (!a) { err.textContent = m("pick"); return; }
   var going = a.value !== "Regretfully declines";
   var payload = { name: name, phone: phone, attending: a.value, guests: going ? String(guests) : "0",
                   meal: "", events: "", message: form.message.value.trim() };
   if (!SCRIPT_URL) { thanks(going, name); return; }
-  var btn = $("send"); btn.disabled = true; btn.textContent = "Sending…";
+  var btn = $("send"); btn.disabled = true; btn.textContent = m("sending");
   fetch(SCRIPT_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(payload) })
     .then(function () { thanks(going, name); })
     .catch(function () {
-      btn.disabled = false; btn.textContent = "Send our RSVP";
-      err.textContent = "Your reply did not go through. Check your connection and try again.";
+      btn.disabled = false; btn.textContent = m("again");
+      err.textContent = m("fail");
     });
 });
 
