@@ -843,12 +843,18 @@ form.addEventListener("change", function () {
   var a = form.querySelector('input[name="attending"]:checked');
   $("guests-box").hidden = !!(a && a.value === "Regretfully declines");
 });
+var TXT = {
+  yes:{ en:["See you there, ","Your reply is in. We cannot wait to celebrate with you."],
+        si:["ඔබව එහිදී හමුවෙමු, ","ඔබේ පිළිතුර ලැබුණා. ඔබ සමඟ සමරන්නට අපි ඉතා කැමතියි."] },
+  no:{  en:["We will miss you, ","Thank you for letting us know. You will be in our hearts on the day."],
+        si:["ඔබව අපට මග හැරෙනු ඇත, ","අපට දැනුම් දීම ගැන ස්තූතියි. ඔබ එදින අපගේ සිත්හි සිටිනු ඇත."] }
+};
 function thanks(going, name){
   form.hidden = true;
   var first = name.split(" ")[0];
-  var si = LANG === "si";
-$("thanks-t").textContent = going ? (si ? "ඔබව එහිදී හමුවෙමු, " : "See you there, ") + first : (si ? " " : "We will miss you, ") + first;
-$("thanks-p").textContent = going ? (si ? "ඔබේ පිළිතුර ලැබුණා. ඔබ හමුවීමට අප මග බලා සිටිමු." : "Your reply is in. We cannot wait to celebrate with you.") : (si ? "අපට දැනුම් දීම ගැන ස්තූතියි. ඔබ එදින අපගේ සිත්හි සිටිනු ඇත." : "Thank you for letting us know. You will be in our hearts on the day.");
+  var t = TXT[going ? "yes" : "no"][LANG === "si" ? "si" : "en"];
+  $("thanks-t").textContent = t[0] + first;
+  $("thanks-p").textContent = t[1];
   $("thanks").hidden = false;
   $("thanks").scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" });
 }
